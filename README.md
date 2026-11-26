@@ -7,8 +7,10 @@
  <img alt="Static Badge" src="https://img.shields.io/badge/-pgadmin?style=plastic&logo=pgadmin&label=pgAdmin&labelColor=c1c1c1&color=c1c1c1">  
  <img alt="Static Badge" src="https://img.shields.io/badge/OpenJDK-j?style=plastic&logo=openjdk&logoColor=%23000000">
  <img alt="Static Badge" src="https://img.shields.io/badge/Spring%20Boot-s?style=plastic&logo=springboot&logoColor=%23005F0F">
+ <img alt="Static Badge" src="https://img.shields.io/badge/Flyway-%20?style=plastic&logo=Flyway&logoColor=%23CC0200&labelColor=000000&color=000000">  
  <img alt="Static Badge" src="https://img.shields.io/badge/React-%20?style=plastic&logo=react&logoColor=%23000000&labelColor=%2361DAFB&color=%2361DAFB">
- <img alt="Static Badge" src="https://img.shields.io/badge/TypeScript-%20?style=plastic&logo=typescript&logoColor=%233178C6&labelColor=%23ffffff&color=%23ffffff">  
+ <img alt="Static Badge" src="https://img.shields.io/badge/TypeScript-%20?style=plastic&logo=typescript&logoColor=%233178C6&labelColor=%23ffffff&color=%23ffffff">
+ <img alt="Static Badge" src="https://img.shields.io/badge/Chart.js-%20?style=plastic&logo=Chartdotjs&logoColor=%23FF6384&labelColor=000000&color=000000">  
  <img alt="Static Badge" src="https://img.shields.io/badge/tailwind-%20?style=plastic&logo=tailwindcss&logoColor=ffffff&color=%2306B6D4">
  <img alt="Static Badge" src="https://img.shields.io/badge/vite-v?style=plastic&logo=vite&logoColor=%23ffffff&labelColor=%23646CFF&color=%23646CFF">
  <img alt="Static Badge" src="https://img.shields.io/badge/npm-n?style=plastic&logo=npm&logoColor=%23ffffff&labelColor=%23CB3837&color=%23CB3837">  
@@ -77,7 +79,7 @@
 | **ORM **                           | Eloquent ORM                  | Django ORM                               | Hibernate / JPA                          |
 | **Database**                       | MySQL                         | PostgreSQL                               | PostgreSQL                               |
 | **Visualization**                  | Chart.js                      | Plotly                                   | Chart.js                                 |
-| **Data Processing**                | Laravel側の実装               | pandas                                   | pandas                                   |
+| **Data Processing**                | Laravel側の実装               | pandas                                   | Java（Stream API）                       |
 | **Excel Export**                   | PhpSpreadsheet(PhpOffice)     | openpyxl                                 | Apache POI                               |
 
 
@@ -145,6 +147,15 @@ docker compose exec backend ./mvnw dependency:resolve
 ### 8. マイグレーションファイルを作成し、Flywayのマイグレーション実施
 ```
 docker compose exec backend ./mvnw flyway:info
+```
+
+### 9. npmのインストール
+```
+cd frontend
+npm install
+npm install -D tailwindcss @tailwindcss/vite
+npm install @iconify/react @iconify-icons/lucide
+npm install chart.js react-chartjs-2
 ```
 
 ## ディレクトリ構成（主要ファイル）　後で書き直す
