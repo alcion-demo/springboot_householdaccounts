@@ -1,11 +1,23 @@
-import { mockExpenses, expenseCategories } from "../data/mockExpenses";
+import { mockExpenses } from "../data/mockExpenses";
 
 import MonthlySummary from "../components/MonthlySummary";
 import CategoryCards from "../components/CategoryCards";
 import DailyExpenseChart from "../components/DailyExpenseChart";
 import RecentExpenses from "../components/RecentExpenses";
+import CategoriesApiTest from "../../api-test/CategoriesApiTest";
+import { useEffect, useState } from "react";
+import { fetchCategories } from "../../../services/categoriesApi";
+import type { Category } from "../../../services/categoriesApi";
 
 function DashboardPage() {
+  const [categories, setCategories] = useState<Category[]>([]);
+
+  useEffect(() => {
+    fetchCategories()
+      .then((result) => setCategories(result))
+      .catch((error) => console.error("カテゴリ取得失敗", error));
+  }, []);
+
   // 月の支出合計
   const totalExpense = mockExpenses.reduce(
     (total, expense) => total + expense.amount,
@@ -16,13 +28,13 @@ function DashboardPage() {
   const receiptCount = mockExpenses.length;
 
   // カテゴリ別の支出合計
-  const categoryTotals = expenseCategories.map((category) => {
+  const categoryTotals = categories.map((category) => {
     const amount = mockExpenses
-      .filter((expense) => expense.category === category)
+      .filter((expense) => expense.category === category.name)
       .reduce((total, expense) => total + expense.amount, 0);
 
     return {
-      category,
+      category: category.name,
       amount,
     };
   });
@@ -68,6 +80,7 @@ function DashboardPage() {
       <DailyExpenseChart labels={dailyLabels} dailyExpenses={dailyExpenses} />
 
       <RecentExpenses expenses={recentExpenses} />
+      <CategoriesApiTest />
     </div>
   );
 }
