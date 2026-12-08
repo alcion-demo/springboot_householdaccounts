@@ -45,6 +45,12 @@ const categoryStyles: Record<
   },
 };
 
+const defaultCategoryStyle = {
+  icon: "lucide:tag",
+  color: "text-gray-500",
+  background: "bg-gray-100 dark:bg-gray-500/10",
+};
+
 function CategoryCards({ categoryTotals }: CategoryCardsProps) {
   return (
     <section>
@@ -52,7 +58,7 @@ function CategoryCards({ categoryTotals }: CategoryCardsProps) {
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
         {categoryTotals.map((item) => {
-          const style = categoryStyles[item.category];
+          const style = categoryStyles[item.category] ?? defaultCategoryStyle;
 
           return (
             <div

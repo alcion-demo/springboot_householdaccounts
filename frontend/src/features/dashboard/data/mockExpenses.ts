@@ -1,9 +1,4 @@
-export type ExpenseCategory =
-  | "食費"
-  | "雑費"
-  | "交通費"
-  | "光熱費"
-  | "通信費";
+export type ExpenseCategory = string;
 
 export type Expense = {
   id: number;
