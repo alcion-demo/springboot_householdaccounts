@@ -14,10 +14,6 @@ import com.example.docker_compose_rest_spring_boot.receipt.dto.ReceiptItemRespon
 import java.util.List;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
-import java.util.List;
 
 @Service
 public class ReceiptService {
@@ -33,12 +29,12 @@ public class ReceiptService {
     }
 
     @Transactional
-    public Receipt createReceipt(ReceiptRequest request) {
+    public Receipt createReceipt(Long userId, ReceiptRequest request) {
 
         Receipt receipt = new Receipt();
 
         // レシート本体の登録
-        receipt.setUserId(request.getUserId());
+        receipt.setUserId(userId);
         receipt.setCategoryId(request.getCategoryId());
         receipt.setPurchaseDate(request.getPurchaseDate());
         receipt.setStoreName(request.getStoreName());
@@ -65,16 +61,16 @@ public class ReceiptService {
         return savedReceipt;
     }
 
-    public List<ReceiptResponse> getAllReceipts() {
-        return receiptRepository.findAll()
+    public List<ReceiptResponse> getAllReceipts(Long userId) {
+        return receiptRepository.findByUserId(userId)
                 .stream()
                 .map(this::toResponse)
                 .toList();
     }
 
-    public ReceiptResponse getReceiptById(Long id) {
-
-        Receipt receipt = receiptRepository.findById(id)
+    public ReceiptResponse getReceiptById(Long id, Long userId) {
+        Receipt receipt = receiptRepository
+                .findReceiptByIdAndUserId(id, userId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "レシートが見つかりません。"));
@@ -105,16 +101,16 @@ public class ReceiptService {
     }
 
     @Transactional
-    public ReceiptResponse updateReceipt(Long id, ReceiptRequest request) {
+    public ReceiptResponse updateReceipt(Long id, Long userId, ReceiptRequest request) {
 
         // 更新対象のレシートを取得
-        Receipt receipt = receiptRepository.findById(id)
+        Receipt receipt = receiptRepository
+                .findReceiptByIdAndUserId(id, userId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "レシートが見つかりません。"));
 
         // レシート本体を更新
-        receipt.setUserId(request.getUserId());
         receipt.setCategoryId(request.getCategoryId());
         receipt.setPurchaseDate(request.getPurchaseDate());
         receipt.setStoreName(request.getStoreName());
@@ -148,10 +144,11 @@ public class ReceiptService {
     }
 
     @Transactional
-    public void deleteReceipt(Long id) {
+    public void deleteReceipt(Long id, Long userId) {
 
         // レシートが存在するか確認
-        Receipt receipt = receiptRepository.findById(id)
+        Receipt receipt = receiptRepository
+                .findReceiptByIdAndUserId(id, userId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "レシートが見つかりません。"));

@@ -1,4 +1,4 @@
-package com.example.docker_compose_rest_spring_boot.categories;
+package com.example.docker_compose_rest_spring_boot.categories.entity;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
