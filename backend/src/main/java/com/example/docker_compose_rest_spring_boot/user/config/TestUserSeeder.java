@@ -7,15 +7,21 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 @Component
 @Profile("dev")
 public class TestUserSeeder implements CommandLineRunner {
 
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public TestUserSeeder(UserRepository userRepository) {
+    public TestUserSeeder(
+            UserRepository userRepository,
+            PasswordEncoder passwordEncoder) {
+
         this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
@@ -24,14 +30,12 @@ public class TestUserSeeder implements CommandLineRunner {
 
         String email = "test@example.com";
 
-        if (userRepository.findByEmail(email).isPresent()) {
-            System.out.println("テストユーザーは登録済みです");
-            return;
-        }
+        User user = userRepository.findByEmail(email)
+                .orElseGet(User::new);
 
-        User user = new User();
         user.setEmail(email);
-        user.setPassword("temporary-password");
+        user.setPassword(
+                passwordEncoder.encode("temporary-password"));
         user.setDisplayName("テストユーザー");
 
         userRepository.save(user);
