@@ -1,7 +1,13 @@
-import type { Expense } from "../data/mockExpenses";
+type RecentExpense = {
+  id: number;
+  date: string;
+  store: string;
+  category: string;
+  amount: number;
+};
 
 type RecentExpensesProps = {
-  expenses: Expense[];
+  expenses: RecentExpense[];
 };
 
 function RecentExpenses({ expenses }: RecentExpensesProps) {
@@ -9,8 +15,10 @@ function RecentExpenses({ expenses }: RecentExpensesProps) {
     `¥${amount.toLocaleString("ja-JP")}`;
 
   return (
-    <section className="rounded-2xl bg-white p-6 shadow-sm dark:bg-gray-800">
-      <h2 className="mb-4 text-lg font-semibold">最近の支出</h2>
+    <section className="min-w-0 rounded-2xl bg-white p-4 shadow-sm sm:p-6 dark:bg-gray-800">
+      <h2 className="mb-3 text-base font-semibold sm:mb-4 sm:text-lg">
+        最近の支出
+      </h2>
 
       {expenses.length === 0 ? (
         <p className="py-6 text-center text-sm text-gray-500 dark:text-gray-400">
@@ -21,17 +29,19 @@ function RecentExpenses({ expenses }: RecentExpensesProps) {
           {expenses.map((expense) => (
             <div
               key={expense.id}
-              className="flex items-center justify-between gap-4 py-4"
+              className="flex min-w-0 items-center justify-between gap-2 py-3 sm:gap-4 sm:py-4"
             >
-              <div className="min-w-0">
-                <p className="truncate font-medium">{expense.store}</p>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium sm:text-base">
+                  {expense.store}
+                </p>
 
-                <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                <p className="mt-1 break-words text-xs text-gray-500 sm:text-sm dark:text-gray-400">
                   {expense.date} ・ {expense.category}
                 </p>
               </div>
 
-              <p className="shrink-0 font-semibold">
+              <p className="shrink-0 text-sm font-semibold sm:text-base">
                 {formatCurrency(expense.amount)}
               </p>
             </div>

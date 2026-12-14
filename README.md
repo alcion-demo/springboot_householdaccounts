@@ -156,6 +156,7 @@ npm install
 npm install -D tailwindcss @tailwindcss/vite
 npm install @iconify/react @iconify-icons/lucide
 npm install chart.js react-chartjs-2
+npm install xlsx-js-style
 ```
 
 ## ディレクトリ構成（主要ファイル）　後で書き直す

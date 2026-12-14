@@ -8,7 +8,7 @@ import {
   Tooltip,
 } from "chart.js";
 
-//必要な機能を登録してから使う
+// 必要な機能を登録してから使う
 ChartJS.register(
   CategoryScale,
   LinearScale,
@@ -70,10 +70,12 @@ function DailyExpenseChart({ labels, dailyExpenses }: DailyExpenseChartProps) {
   };
 
   return (
-    <section className="rounded-2xl bg-white p-6 shadow-sm dark:bg-gray-800">
-      <h2 className="mb-6 text-lg font-semibold">日別支出推移</h2>
+    <section className="min-w-0 rounded-2xl bg-white p-4 shadow-sm sm:p-6 dark:bg-gray-800">
+      <h2 className="mb-4 text-base font-semibold sm:mb-6 sm:text-lg">
+        日別支出推移
+      </h2>
 
-      <div className="relative h-72 w-full">
+      <div className="relative h-56 w-full min-w-0 sm:h-72">
         <Line data={chartData} options={chartOptions} />
       </div>
     </section>
