@@ -12,14 +12,6 @@ import type { ReceiptResponse } from "../../../services/receiptsApi";
 
 import { exportMonthlyExpenses } from "../../../utils/exportMonthlyExpenses";
 
-type DashboardExpense = {
-  id: number;
-  date: string;
-  store: string;
-  category: string;
-  amount: number;
-};
-
 type CategoryTotal = {
   category: string;
   amount: number;
@@ -79,23 +71,6 @@ function DashboardPage() {
   // 選択月のレシート件数
   const receiptCount = monthlyReceipts.length;
 
-  // レシートをDashboard表示用データに変換
-  const dashboardExpenses: DashboardExpense[] = monthlyReceipts.map(
-    (receipt) => {
-      const category = categories.find(
-        (item) => item.id === receipt.categoryId,
-      );
-
-      return {
-        id: receipt.id,
-        date: receipt.purchaseDate,
-        store: receipt.storeName,
-        category: category?.name ?? "不明",
-        amount: receipt.totalAmount,
-      };
-    },
-  );
-
   // カテゴリごとの選択月支出
   const categoryTotals: CategoryTotal[] = categories.map((category) => {
     const amount = monthlyReceipts
@@ -142,27 +117,29 @@ function DashboardPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-xl font-bold sm:text-2xl">家計ダッシュボード</h1>
 
-        <input
-          type="month"
-          value={selectedMonth}
-          onChange={(e) => setSelectedMonth(e.target.value)}
-          className="rounded-lg border border-gray-200 bg-white p-2 text-sm dark:border-gray-700 dark:bg-gray-900"
-          aria-label="表示する年月"
-        />
+        <div className="flex flex-wrap items-center gap-3">
+          <input
+            type="month"
+            value={selectedMonth}
+            onChange={(e) => setSelectedMonth(e.target.value)}
+            className="rounded-lg border border-gray-200 bg-white p-2 text-sm dark:border-gray-700 dark:bg-gray-900"
+            aria-label="表示する年月"
+          />
 
-        <button
-          type="button"
-          onClick={() =>
-            exportMonthlyExpenses({
-              receipts,
-              categories,
-              selectedMonth,
-            })
-          }
-          className="rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700"
-        >
-          Excel出力
-        </button>
+          <button
+            type="button"
+            onClick={() =>
+              exportMonthlyExpenses({
+                receipts,
+                categories,
+                selectedMonth,
+              })
+            }
+            className="rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700"
+          >
+            Excel出力
+          </button>
+        </div>
       </div>
 
       <MonthlySummary totalExpense={totalExpense} receiptCount={receiptCount} />

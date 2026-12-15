@@ -1,28 +1,23 @@
 import { useEffect, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Icon } from "@iconify/react";
 import type { Category } from "../../../services/categoriesApi";
 import { fetchCategories } from "../../../services/categoriesApi";
-
 import { deleteReceipt, fetchReceipts } from "../../../services/receiptsApi";
-
 import type { ReceiptResponse } from "../../../services/receiptsApi";
 import CategoryIcon from "../../../components/ui/CategoryIcon";
 
-type Page =
-  | "dashboard"
-  | "receipts"
-  | "calendar"
-  | "receipt-create"
-  | "receipt-edit";
-
 type ReceiptPageProps = {
-  onNavigate: (page: Page) => void;
   onCreate: (date: string, categoryId: number) => void;
   onEdit: (id: number) => void;
 };
 
-function ReceiptPage({ onNavigate, onCreate, onEdit }: ReceiptPageProps) {
-  const [selectedDate, setSelectedDate] = useState("2026-11-12");
+function ReceiptPage({ onCreate, onEdit }: ReceiptPageProps) {
+  const navigate = useNavigate();
+
+  const [searchParams] = useSearchParams();
+
+  const selectedDate = searchParams.get("date") ?? "";
   const [categories, setCategories] = useState<Category[]>([]);
   const [receipts, setReceipts] = useState<ReceiptResponse[]>([]);
   const [error, setError] = useState("");
@@ -73,7 +68,7 @@ function ReceiptPage({ onNavigate, onCreate, onEdit }: ReceiptPageProps) {
 
         <button
           type="button"
-          onClick={() => onNavigate("calendar")}
+          onClick={() => navigate("/calendar")}
           className="mt-3 text-sm font-medium text-blue-600"
         >
           ← カレンダーに戻る
@@ -86,9 +81,7 @@ function ReceiptPage({ onNavigate, onCreate, onEdit }: ReceiptPageProps) {
           <button
             key={category.id}
             type="button"
-            onClick={() => {
-              onCreate(selectedDate, category.id);
-            }}
+            onClick={() => onCreate(selectedDate, category.id)}
             className="rounded-xl bg-blue-600 px-4 py-3 font-medium text-white shadow-sm hover:bg-blue-700"
           >
             ＋ {category.name}を登録
@@ -100,13 +93,6 @@ function ReceiptPage({ onNavigate, onCreate, onEdit }: ReceiptPageProps) {
       <section className="rounded-2xl bg-white p-6 shadow-sm dark:bg-gray-800">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-lg font-semibold">表示するレシート</h2>
-
-          <input
-            type="date"
-            value={selectedDate}
-            onChange={(e) => setSelectedDate(e.target.value)}
-            className="rounded-lg border border-gray-200 p-2 dark:border-gray-700 dark:bg-gray-900"
-          />
         </div>
 
         {error && <p className="mt-4 text-sm text-red-500">{error}</p>}
@@ -129,27 +115,21 @@ function ReceiptPage({ onNavigate, onCreate, onEdit }: ReceiptPageProps) {
 
               return (
                 <div key={receipt.id} className="flex items-center gap-3">
-                  {/* レシートカード */}
                   <div className="flex min-w-0 flex-1 items-center gap-4 rounded-xl border border-gray-200 bg-gray-50 p-4 transition hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-900 dark:hover:bg-gray-800">
-                    {/* カテゴリアイコン */}
                     <CategoryIcon category={category?.name ?? ""} size="md" />
 
-                    {/* レシート情報 */}
                     <div className="min-w-0 flex-1">
                       <p className="font-semibold">レシート{index + 1}</p>
 
-                      {/* 店舗名 */}
                       <p className="mt-1 truncate text-sm text-gray-500 dark:text-gray-400">
                         {receipt.storeName?.trim() || "店舗名未入力"}
                       </p>
 
-                      {/* 購入商品名 */}
                       <p className="mt-1 truncate text-sm text-gray-500 dark:text-gray-400">
                         {itemNames || "商品名未登録"}
                       </p>
                     </div>
 
-                    {/* 金額と編集画面への遷移ボタン */}
                     <div className="flex shrink-0 items-center gap-3">
                       <p className="text-lg font-bold">
                         {formatCurrency(receipt.totalAmount)}
@@ -166,7 +146,6 @@ function ReceiptPage({ onNavigate, onCreate, onEdit }: ReceiptPageProps) {
                     </div>
                   </div>
 
-                  {/* カード外の削除ボタン */}
                   <button
                     type="button"
                     onClick={() => handleDelete(receipt.id)}

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 import type { Category } from "../../../services/categoriesApi";
 import { fetchCategories } from "../../../services/categoriesApi";
@@ -9,22 +10,13 @@ import type { ReceiptResponse } from "../../../services/receiptsApi";
 
 import ReceiptForm from "../components/ReceiptForm";
 
-type Page =
-  | "dashboard"
-  | "receipts"
-  | "calendar"
-  | "receipt-create"
-  | "receipt-edit";
-
 type ReceiptEditPageProps = {
   receiptId: number;
-  onNavigate: (page: Page) => void;
 };
 
-export default function ReceiptEditPage({
-  receiptId,
-  onNavigate,
-}: ReceiptEditPageProps) {
+export default function ReceiptEditPage({ receiptId }: ReceiptEditPageProps) {
+  const navigate = useNavigate();
+
   const [receipt, setReceipt] = useState<ReceiptResponse | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
@@ -57,7 +49,8 @@ export default function ReceiptEditPage({
   const handleUpdate = async (request: Parameters<typeof updateReceipt>[1]) => {
     try {
       await updateReceipt(receiptId, request);
-      onNavigate("receipts");
+
+      navigate(`/receipts?date=${request.purchaseDate}`);
     } catch (e) {
       console.error(e);
       setError("レシートの更新に失敗しました。");
@@ -72,7 +65,9 @@ export default function ReceiptEditPage({
 
         <button
           type="button"
-          onClick={() => onNavigate("receipts")}
+          onClick={() =>
+            navigate(`/receipts?date=${receipt?.purchaseDate ?? ""}`)
+          }
           className="mt-3 text-sm font-medium text-blue-600"
         >
           ← レシート一覧に戻る
@@ -109,7 +104,9 @@ export default function ReceiptEditPage({
         <div className="mt-6 flex justify-end gap-3">
           <button
             type="button"
-            onClick={() => onNavigate("receipts")}
+            onClick={() =>
+              navigate(`/receipts?date=${receipt?.purchaseDate ?? ""}`)
+            }
             className="rounded-lg border border-gray-200 px-5 py-3 text-sm font-medium transition hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-700"
           >
             キャンセル

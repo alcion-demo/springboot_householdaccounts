@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 import type { Category } from "../../../services/categoriesApi";
 import { fetchCategories } from "../../../services/categoriesApi";
@@ -11,16 +12,14 @@ import ReceiptForm from "../components/ReceiptForm";
 type ReceiptCreatePageProps = {
   purchaseDate: string;
   initialCategoryId: number;
-  onNavigate: (
-    page: "dashboard" | "receipts" | "calendar" | "receipt-create",
-  ) => void;
 };
 
 function ReceiptCreatePage({
   purchaseDate,
   initialCategoryId,
-  onNavigate,
 }: ReceiptCreatePageProps) {
+  const navigate = useNavigate();
+
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -43,8 +42,17 @@ function ReceiptCreatePage({
   }, []);
 
   const handleCreate = async (request: ReceiptRequest) => {
-    await createReceipt(request);
-    onNavigate("receipts");
+    try {
+      await createReceipt(request);
+
+      navigate(`/receipts?date=${purchaseDate}`, {
+        replace: true,
+      });
+    } catch (e) {
+      setError(
+        e instanceof Error ? e.message : "レシートの登録に失敗しました。",
+      );
+    }
   };
 
   return (
@@ -54,7 +62,7 @@ function ReceiptCreatePage({
 
         <button
           type="button"
-          onClick={() => onNavigate("receipts")}
+          onClick={() => navigate(`/receipts?date=${purchaseDate}`)}
           className="mt-3 text-sm font-medium text-blue-600"
         >
           ← レシート一覧に戻る
@@ -82,7 +90,7 @@ function ReceiptCreatePage({
       <div className="mt-6 flex justify-end gap-3">
         <button
           type="button"
-          onClick={() => onNavigate("receipts")}
+          onClick={() => navigate(`/receipts?date=${purchaseDate}`)}
           className="rounded-lg border border-gray-200 px-5 py-3 text-sm font-medium transition hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-700"
         >
           キャンセル

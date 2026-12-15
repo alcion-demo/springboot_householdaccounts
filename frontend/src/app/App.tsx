@@ -1,98 +1,86 @@
 import { useState } from "react";
+import { Routes, Route, useNavigate, useLocation } from "react-router-dom";
+
 import AppLayout from "./AppLayout";
+
 import DashboardPage from "../features/dashboard/pages/DashboardPage";
 import ReceiptPage from "../features/receipts/pages/ReceiptPage";
 import ReceiptCreatePage from "../features/receipts/pages/ReceiptCreatePage";
 import ReceiptEditPage from "../features/receipts/pages/ReceiptEditPage";
-
-type Page =
-  | "dashboard"
-  | "receipts"
-  | "calendar"
-  | "receipt-create"
-  | "receipt-edit";
+import CalendarPage from "../features/calendar/pages/CalendarPage";
 
 function App() {
   const [isDark, setIsDark] = useState(false);
-  const [currentPage, setCurrentPage] = useState<Page>("dashboard");
-  const [selectedDate, setSelectedDate] = useState("");
-  const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(
-    null,
-  );
-  const [selectedReceiptId, setSelectedReceiptId] = useState<number | null>(
-    null,
-  );
+
+  const navigate = useNavigate();
+  const location = useLocation();
 
   const handleToggleTheme = () => {
     setIsDark((prev) => !prev);
   };
 
-  const renderPage = () => {
-    switch (currentPage) {
-      case "dashboard":
-        return <DashboardPage />;
-
-      case "receipts":
-        return (
-          <ReceiptPage
-            onNavigate={setCurrentPage}
-            onCreate={(date, categoryId) => {
-              setSelectedDate(date);
-              setSelectedCategoryId(categoryId);
-              setCurrentPage("receipt-create");
-            }}
-            onEdit={(id) => {
-              setSelectedReceiptId(id);
-              setCurrentPage("receipt-edit");
-            }}
-          />
-        );
-
-      case "receipt-create":
-        if (selectedCategoryId === null) {
-          return <p>カテゴリが選択されていません。</p>;
-        }
-
-        return (
-          <ReceiptCreatePage
-            purchaseDate={selectedDate}
-            initialCategoryId={selectedCategoryId}
-            onNavigate={setCurrentPage}
-          />
-        );
-
-      case "receipt-edit":
-        if (selectedReceiptId === null) {
-          return <p>レシートが選択されていません。</p>;
-        }
-
-        return (
-          <ReceiptEditPage
-            receiptId={selectedReceiptId}
-            onNavigate={setCurrentPage}
-          />
-        );
-
-      case "calendar":
-        return (
-          <div className="p-6">
-            <h2 className="text-2xl font-bold">カレンダー</h2>
-            <p className="mt-3 text-gray-500 dark:text-gray-400">
-              カレンダー画面は今後作成予定です。
-            </p>
-          </div>
-        );
-    }
-  };
+  const receiptId = Number(
+    location.pathname.match(/^\/receipts\/(\d+)\/edit$/)?.[1],
+  );
 
   return (
-    <AppLayout
-      isDark={isDark}
-      onToggleTheme={handleToggleTheme}
-      currentPage={currentPage}
-      onNavigate={setCurrentPage}
-    >
-      {renderPage()}
+    <AppLayout isDark={isDark} onToggleTheme={handleToggleTheme}>
+      <Routes>
+        <Route path="/" element={<DashboardPage />} />
+
+        <Route path="/calendar" element={<CalendarPage />} />
+
+        <Route
+          path="/receipts"
+          element={
+            <ReceiptPage
+              onCreate={(date, categoryId) =>
+                navigate("/receipts/new", {
+                  state: {
+                    purchaseDate: date,
+                    categoryId,
+                  },
+                })
+              }
+              onEdit={(id) => navigate(`/receipts/${id}/edit`)}
+            />
+          }
+        />
+
+        <Route
+          path="/receipts/new"
+          element={
+            location.state?.categoryId != null ? (
+              <ReceiptCreatePage
+                purchaseDate={location.state.purchaseDate}
+                initialCategoryId={location.state.categoryId}
+              />
+            ) : (
+              <p className="p-6">カテゴリが選択されていません。</p>
+            )
+          }
+        />
+
+        <Route
+          path="/receipts/:id/edit"
+          element={
+            Number.isInteger(receiptId) && receiptId > 0 ? (
+              <ReceiptEditPage receiptId={receiptId} />
+            ) : (
+              <p className="p-6">レシートIDが不正です。</p>
+            )
+          }
+        />
+
+        <Route
+          path="*"
+          element={
+            <div className="p-6">
+              <p>ページが見つかりません。</p>
+            </div>
+          }
+        />
+      </Routes>
     </AppLayout>
   );
 }
