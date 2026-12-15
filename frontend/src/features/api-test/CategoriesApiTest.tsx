@@ -1,24 +1,25 @@
 import { useState } from "react";
 import { fetchCategories } from "../../services/categoriesApi";
 import type { Category } from "../../services/categoriesApi";
+import { useAuth } from "../auth/context/AuthContext";
 
 function CategoriesApiTest() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [error, setError] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading] = useState(false);
+  const { authHeader } = useAuth();
 
   const handleTest = async () => {
-    setIsLoading(true);
-    setError("");
+    if (!authHeader) {
+      setError("ログイン情報がありません。ログインしてください。");
+      return;
+    }
 
     try {
-      const result = await fetchCategories();
+      const result = await fetchCategories(authHeader);
       setCategories(result);
-    } catch (err) {
-      setError("カテゴリの取得に失敗しました");
-      console.error(err);
-    } finally {
-      setIsLoading(false);
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "取得に失敗しました。");
     }
   };
 

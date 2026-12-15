@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Icon } from "@iconify/react";
 import type { Category } from "../../../services/categoriesApi";
@@ -6,6 +6,7 @@ import { fetchCategories } from "../../../services/categoriesApi";
 import { deleteReceipt, fetchReceipts } from "../../../services/receiptsApi";
 import type { ReceiptResponse } from "../../../services/receiptsApi";
 import CategoryIcon from "../../../components/ui/CategoryIcon";
+import { useAuth } from "../../auth/context/AuthContext";
 
 type ReceiptPageProps = {
   onCreate: (date: string, categoryId: number) => void;
@@ -16,17 +17,20 @@ function ReceiptPage({ onCreate, onEdit }: ReceiptPageProps) {
   const navigate = useNavigate();
 
   const [searchParams] = useSearchParams();
+  const { authHeader } = useAuth();
 
   const selectedDate = searchParams.get("date") ?? "";
   const [categories, setCategories] = useState<Category[]>([]);
   const [receipts, setReceipts] = useState<ReceiptResponse[]>([]);
   const [error, setError] = useState("");
 
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
+    if (!authHeader) return;
+
     try {
       const [categoryData, receiptData] = await Promise.all([
-        fetchCategories(),
-        fetchReceipts(),
+        fetchCategories(authHeader),
+        fetchReceipts(authHeader),
       ]);
 
       setCategories(categoryData);
@@ -37,21 +41,25 @@ function ReceiptPage({ onCreate, onEdit }: ReceiptPageProps) {
         e instanceof Error ? e.message : "レシート一覧を取得できませんでした。",
       );
     }
-  };
+  }, [authHeader]);
 
   useEffect(() => {
-    loadData();
-  }, []);
+    if (authHeader) {
+      loadData();
+    }
+  }, [authHeader]);
 
   const filteredReceipts = receipts
     .filter((receipt) => receipt.purchaseDate === selectedDate)
     .sort((a, b) => b.id - a.id);
 
   const handleDelete = async (id: number) => {
+    if (!authHeader) return;
+
     if (!window.confirm("このレシートを削除しますか？")) return;
 
     try {
-      await deleteReceipt(id);
+      await deleteReceipt(id, authHeader!);
       await loadData();
     } catch (e) {
       setError(e instanceof Error ? e.message : "削除に失敗しました。");

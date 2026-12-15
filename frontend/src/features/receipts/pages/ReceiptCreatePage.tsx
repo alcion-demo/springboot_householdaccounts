@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
+import { useAuth } from "../../auth/context/AuthContext";
+
 import type { Category } from "../../../services/categoriesApi";
 import { fetchCategories } from "../../../services/categoriesApi";
 
 import { createReceipt } from "../../../services/receiptsApi";
-
 import type { ReceiptRequest } from "../../../services/receiptsApi";
+
 import ReceiptForm from "../components/ReceiptForm";
 
 type ReceiptCreatePageProps = {
@@ -19,15 +21,18 @@ function ReceiptCreatePage({
   initialCategoryId,
 }: ReceiptCreatePageProps) {
   const navigate = useNavigate();
+  const { authHeader } = useAuth();
 
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
+    if (!authHeader) return;
+
     const loadCategories = async () => {
       try {
-        const data = await fetchCategories();
+        const data = await fetchCategories(authHeader);
         setCategories(data);
       } catch (e) {
         setError(
@@ -39,11 +44,13 @@ function ReceiptCreatePage({
     };
 
     loadCategories();
-  }, []);
+  }, [authHeader]);
 
   const handleCreate = async (request: ReceiptRequest) => {
+    if (!authHeader) return;
+
     try {
-      await createReceipt(request);
+      await createReceipt(request, authHeader);
 
       navigate(`/receipts?date=${purchaseDate}`, {
         replace: true,

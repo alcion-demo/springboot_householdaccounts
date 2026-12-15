@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
+import { useAuth } from "../../auth/context/AuthContext";
+
 import type { Category } from "../../../services/categoriesApi";
 import { fetchCategories } from "../../../services/categoriesApi";
 
@@ -16,6 +18,7 @@ type ReceiptEditPageProps = {
 
 export default function ReceiptEditPage({ receiptId }: ReceiptEditPageProps) {
   const navigate = useNavigate();
+  const { authHeader } = useAuth();
 
   const [receipt, setReceipt] = useState<ReceiptResponse | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -23,14 +26,16 @@ export default function ReceiptEditPage({ receiptId }: ReceiptEditPageProps) {
   const [error, setError] = useState("");
 
   useEffect(() => {
+    if (!authHeader) return;
+
     const loadData = async () => {
       try {
         setLoading(true);
         setError("");
 
         const [receiptData, categoryData] = await Promise.all([
-          fetchReceiptById(receiptId),
-          fetchCategories(),
+          fetchReceiptById(receiptId, authHeader),
+          fetchCategories(authHeader),
         ]);
 
         setReceipt(receiptData);
@@ -44,11 +49,13 @@ export default function ReceiptEditPage({ receiptId }: ReceiptEditPageProps) {
     };
 
     loadData();
-  }, [receiptId]);
+  }, [receiptId, authHeader]);
 
   const handleUpdate = async (request: Parameters<typeof updateReceipt>[1]) => {
+    if (!authHeader) return;
+
     try {
-      await updateReceipt(receiptId, request);
+      await updateReceipt(receiptId, request, authHeader);
 
       navigate(`/receipts?date=${request.purchaseDate}`);
     } catch (e) {
@@ -104,9 +111,7 @@ export default function ReceiptEditPage({ receiptId }: ReceiptEditPageProps) {
         <div className="mt-6 flex justify-end gap-3">
           <button
             type="button"
-            onClick={() =>
-              navigate(`/receipts?date=${receipt?.purchaseDate ?? ""}`)
-            }
+            onClick={() => navigate(`/receipts?date=${receipt.purchaseDate}`)}
             className="rounded-lg border border-gray-200 px-5 py-3 text-sm font-medium transition hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-700"
           >
             キャンセル
