@@ -11,6 +11,7 @@ import { fetchReceipts } from "../../../services/receiptsApi";
 import type { ReceiptResponse } from "../../../services/receiptsApi";
 
 import { exportMonthlyExpenses } from "../../../utils/exportMonthlyExpenses";
+import { useAuth } from "../../auth/context/AuthContext";
 
 type CategoryTotal = {
   category: string;
@@ -22,6 +23,7 @@ function DashboardPage() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const { authHeader } = useAuth();
 
   // 初期表示は当月
   const [selectedMonth, setSelectedMonth] = useState(() => {
@@ -34,28 +36,42 @@ function DashboardPage() {
   });
 
   useEffect(() => {
+    if (!authHeader) return;
+
+    let ignore = false;
+
     const loadDashboard = async () => {
       try {
         setLoading(true);
         setError(null);
 
         const [receiptData, categoryData] = await Promise.all([
-          fetchReceipts(),
-          fetchCategories(),
+          fetchReceipts(authHeader),
+          fetchCategories(authHeader),
         ]);
 
-        setReceipts(receiptData);
-        setCategories(categoryData);
+        if (!ignore) {
+          setReceipts(receiptData);
+          setCategories(categoryData);
+        }
       } catch (err) {
-        console.error("ダッシュボードのデータ取得に失敗しました", err);
-        setError("データの取得に失敗しました。");
+        if (!ignore) {
+          console.error("ダッシュボードのデータ取得に失敗しました", err);
+          setError("データの取得に失敗しました。");
+        }
       } finally {
-        setLoading(false);
+        if (!ignore) {
+          setLoading(false);
+        }
       }
     };
 
     loadDashboard();
-  }, []);
+
+    return () => {
+      ignore = true;
+    };
+  }, [authHeader]);
 
   // 選択した月のレシート
   const monthlyReceipts = receipts.filter((receipt) =>

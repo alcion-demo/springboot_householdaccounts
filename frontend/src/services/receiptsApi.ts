@@ -32,15 +32,13 @@ export type ReceiptResponse = {
   items: ReceiptItemResponse[];
 };
 
-const basicAuth = "Basic " + btoa("test@example.com:temporary-password");
-
-const authHeaders = {
-  Authorization: basicAuth,
-};
-
-export async function fetchReceipts(): Promise<ReceiptResponse[]> {
+export async function fetchReceipts(
+  authHeader: string,
+): Promise<ReceiptResponse[]> {
   const response = await fetch("/api/receipts", {
-    headers: authHeaders,
+    headers: {
+      Authorization: authHeader,
+    },
   });
 
   if (!response.ok) {
@@ -52,11 +50,12 @@ export async function fetchReceipts(): Promise<ReceiptResponse[]> {
 
 export async function createReceipt(
   request: ReceiptRequest,
+  authHeader: string,
 ): Promise<ReceiptResponse> {
   const response = await fetch("/api/receipts", {
     method: "POST",
     headers: {
-      ...authHeaders,
+      Authorization: authHeader,
       "Content-Type": "application/json",
     },
     body: JSON.stringify(request),
@@ -69,10 +68,15 @@ export async function createReceipt(
   return response.json();
 }
 
-export async function deleteReceipt(id: number): Promise<void> {
+export async function deleteReceipt(
+  id: number,
+  authHeader: string,
+): Promise<void> {
   const response = await fetch(`/api/receipts/${id}`, {
     method: "DELETE",
-    headers: authHeaders,
+    headers: {
+      Authorization: authHeader,
+    },
   });
 
   if (!response.ok) {
@@ -80,10 +84,14 @@ export async function deleteReceipt(id: number): Promise<void> {
   }
 }
 
-// レシート1件取得
-export async function fetchReceiptById(id: number): Promise<ReceiptResponse> {
+export async function fetchReceiptById(
+  id: number,
+  authHeader: string,
+): Promise<ReceiptResponse> {
   const response = await fetch(`/api/receipts/${id}`, {
-    headers: authHeaders,
+    headers: {
+      Authorization: authHeader,
+    },
   });
 
   if (!response.ok) {
@@ -93,15 +101,15 @@ export async function fetchReceiptById(id: number): Promise<ReceiptResponse> {
   return response.json();
 }
 
-// レシート更新
 export async function updateReceipt(
   id: number,
   request: ReceiptRequest,
+  authHeader: string,
 ): Promise<ReceiptResponse> {
   const response = await fetch(`/api/receipts/${id}`, {
     method: "PUT",
     headers: {
-      ...authHeaders,
+      Authorization: authHeader,
       "Content-Type": "application/json",
     },
     body: JSON.stringify(request),

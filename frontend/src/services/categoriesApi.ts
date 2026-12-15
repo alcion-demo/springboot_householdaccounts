@@ -3,11 +3,15 @@ export type Category = {
   name: string;
 };
 
-export async function fetchCategories(): Promise<Category[]> {
-  const response = await fetch("/api/categories");
+export async function fetchCategories(authHeader: string): Promise<Category[]> {
+  const response = await fetch("/api/categories", {
+    headers: {
+      Authorization: authHeader,
+    },
+  });
 
   if (!response.ok) {
-    throw new Error(`APIエラー: ${response.status}`);
+    throw new Error(`カテゴリ取得失敗: ${response.status}`);
   }
 
   return response.json();
