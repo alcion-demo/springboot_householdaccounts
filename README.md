@@ -152,11 +152,13 @@ docker compose exec backend ./mvnw flyway:info
 ### 9. npmのインストール
 ```
 cd frontend
-npm install
-npm install -D tailwindcss @tailwindcss/vite
-npm install @iconify/react @iconify-icons/lucide
-npm install chart.js react-chartjs-2
-npm install xlsx-js-style
+docker compose exec frontend npm install
+docker compose exec frontend npm install -D tailwindcss @tailwindcss/vite
+docker compose exec frontend npm install @iconify/react @iconify-icons/lucide
+docker compose exec frontend npm install chart.js react-chartjs-2
+docker compose exec frontend npm install xlsx-js-style
+docker compose exec frontend npm install @holiday-jp/holiday_jp
+docker compose exec frontend npm install react-router-dom
 ```
 
 ## ディレクトリ構成（主要ファイル）　後で書き直す
