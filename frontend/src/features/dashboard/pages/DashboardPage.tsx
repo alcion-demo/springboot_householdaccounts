@@ -4,6 +4,9 @@ import MonthlySummary from "../components/MonthlySummary";
 import CategoryCards from "../components/CategoryCards";
 import DailyExpenseChart from "../components/DailyExpenseChart";
 
+import { fetchDashboard } from "../../../services/dashboardApi";
+import type { DashboardResponse } from "../../../services/dashboardApi";
+
 import { fetchCategories } from "../../../services/categoriesApi";
 import type { Category } from "../../../services/categoriesApi";
 
@@ -13,27 +16,25 @@ import type { ReceiptResponse } from "../../../services/receiptsApi";
 import { exportMonthlyExpenses } from "../../../utils/exportMonthlyExpenses";
 import { useAuth } from "../../auth/context/AuthContext";
 
-type CategoryTotal = {
-  category: string;
-  amount: number;
-};
+import SixMonthComparisonChart from "../components/SixMonthComparisonChart";
+import SixMonthCategoryTrendChart from "../components/SixMonthCategoryTrendChart";
 
 function DashboardPage() {
+  const [dashboard, setDashboard] = useState<DashboardResponse | null>(null);
   const [receipts, setReceipts] = useState<ReceiptResponse[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
   const { authHeader } = useAuth();
 
   // 初期表示は当月
   const [selectedMonth, setSelectedMonth] = useState(() => {
     const now = new Date();
-
-    const year = now.getFullYear();
-    const month = String(now.getMonth() + 1).padStart(2, "0");
-
-    return `${year}-${month}`;
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
   });
+
+  const [showCategoryTrend, setShowCategoryTrend] = useState(false);
 
   useEffect(() => {
     if (!authHeader) return;
@@ -45,18 +46,20 @@ function DashboardPage() {
         setLoading(true);
         setError(null);
 
-        const [receiptData, categoryData] = await Promise.all([
+        const [dashboardData, receiptData, categoryData] = await Promise.all([
+          fetchDashboard(authHeader, selectedMonth),
           fetchReceipts(authHeader),
           fetchCategories(authHeader),
         ]);
 
         if (!ignore) {
+          setDashboard(dashboardData);
           setReceipts(receiptData);
           setCategories(categoryData);
         }
       } catch (err) {
         if (!ignore) {
-          console.error("ダッシュボードのデータ取得に失敗しました", err);
+          console.error("ダッシュボード取得失敗", err);
           setError("データの取得に失敗しました。");
         }
       } finally {
@@ -66,52 +69,26 @@ function DashboardPage() {
       }
     };
 
-    loadDashboard();
+    void loadDashboard();
 
     return () => {
       ignore = true;
     };
-  }, [authHeader]);
+  }, [authHeader, selectedMonth]);
 
-  // 選択した月のレシート
   const monthlyReceipts = receipts.filter((receipt) =>
     receipt.purchaseDate.startsWith(selectedMonth),
   );
 
-  // 月間支出合計
-  const totalExpense = monthlyReceipts.reduce(
-    (total, receipt) => total + receipt.totalAmount,
-    0,
-  );
-
-  // 選択月のレシート件数
-  const receiptCount = monthlyReceipts.length;
-
-  // カテゴリごとの選択月支出
-  const categoryTotals: CategoryTotal[] = categories.map((category) => {
-    const amount = monthlyReceipts
-      .filter((receipt) => receipt.categoryId === category.id)
-      .reduce((total, receipt) => total + receipt.totalAmount, 0);
-
-    return {
-      category: category.name,
-      amount,
-    };
-  });
-
-  // 日ごとの選択月支出
   const dailyExpenseMap = new Map<string, number>();
 
   monthlyReceipts.forEach((receipt) => {
-    const date = receipt.purchaseDate;
-    const currentAmount = dailyExpenseMap.get(date) ?? 0;
-
-    dailyExpenseMap.set(date, currentAmount + receipt.totalAmount);
+    const current = dailyExpenseMap.get(receipt.purchaseDate) ?? 0;
+    dailyExpenseMap.set(receipt.purchaseDate, current + receipt.totalAmount);
   });
 
-  // 日付順に並べる
   const sortedDailyExpenses = Array.from(dailyExpenseMap.entries()).sort(
-    ([dateA], [dateB]) => dateA.localeCompare(dateB),
+    ([a], [b]) => a.localeCompare(b),
   );
 
   const dailyLabels = sortedDailyExpenses.map(
@@ -126,6 +103,10 @@ function DashboardPage() {
 
   if (error) {
     return <div className="p-6 text-red-500">{error}</div>;
+  }
+
+  if (!dashboard) {
+    return <div className="p-6">表示できるデータがありません。</div>;
   }
 
   return (
@@ -158,11 +139,40 @@ function DashboardPage() {
         </div>
       </div>
 
-      <MonthlySummary totalExpense={totalExpense} receiptCount={receiptCount} />
+      <MonthlySummary
+        totalExpense={dashboard.total}
+        receiptCount={dashboard.receiptCount}
+      />
 
-      <CategoryCards categoryTotals={categoryTotals} />
+      <CategoryCards
+        categoryTotals={dashboard.categoryTotals.map((item) => ({
+          category: item.category,
+          amount: item.amount,
+        }))}
+      />
 
       <DailyExpenseChart labels={dailyLabels} dailyExpenses={dailyExpenses} />
+      <SixMonthComparisonChart monthlyTrends={dashboard.monthlyTrends} />
+
+      <section className="rounded-2xl bg-white p-4 shadow-sm dark:bg-gray-800">
+        <button
+          type="button"
+          onClick={() => setShowCategoryTrend((prev) => !prev)}
+          className="flex w-full items-center justify-between text-left text-base font-semibold text-gray-800 dark:text-gray-100"
+          aria-expanded={showCategoryTrend}
+        >
+          <span>カテゴリ別の支出推移</span>
+          <span>{showCategoryTrend ? "▲ 閉じる" : "▼ グラフを表示"}</span>
+        </button>
+
+        {showCategoryTrend && (
+          <div className="mt-5">
+            <SixMonthCategoryTrendChart
+              monthlyTrends={dashboard.monthlyTrends}
+            />
+          </div>
+        )}
+      </section>
     </div>
   );
 }
